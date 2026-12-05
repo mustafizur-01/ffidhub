@@ -1,3 +1,4 @@
 Use Lovable Cloud Jobs for recurring server-side AI work in this Classic app; scheduled generation must be bounded, single-flight, and paused on billing or access blocks.
 - Daily wallet bonus eligibility is enforced by the authenticated server function; the client countdown is display-only to prevent cooldown bypass.
 - Keep bid and participant rows scoped to their users or managers; serve tournament capacity as aggregate counts, and restrict APK reads to published release files.
+- Marketplace listing reads require sign-in and are enforced by database privileges and row access rules.
