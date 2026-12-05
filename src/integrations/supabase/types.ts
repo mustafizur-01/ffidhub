@@ -23,6 +23,7 @@ export type Database = {
           success: boolean
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -55,6 +56,7 @@ export type Database = {
           version: string
           version_code: number
         }
+        ComputedFields: never
         Insert: {
           apk_external_url?: string | null
           apk_path?: string | null
@@ -99,6 +101,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           bid_count?: number
           created_at?: string
@@ -151,6 +154,7 @@ export type Database = {
           profile_id: string
           transaction_type: string
         }
+        ComputedFields: never
         Insert: {
           admin_id: string
           amount: number
@@ -192,6 +196,7 @@ export type Database = {
           id: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           auction_id: string
@@ -225,6 +230,7 @@ export type Database = {
           created_at: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           blocked_id: string
           blocker_id: string
@@ -250,6 +256,7 @@ export type Database = {
           seller_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           buyer_id: string
           comment?: string | null
@@ -284,6 +291,7 @@ export type Database = {
           user_id: string
           utr_number: string
         }
+        ComputedFields: never
         Insert: {
           admin_note?: string | null
           amount: number
@@ -315,6 +323,7 @@ export type Database = {
           listing_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -349,6 +358,7 @@ export type Database = {
           seller_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           account_login_id?: string | null
           account_password?: string | null
@@ -399,6 +409,7 @@ export type Database = {
           receiver_id: string
           sender_id: string
         }
+        ComputedFields: never
         Insert: {
           content: string
           created_at?: string
@@ -438,6 +449,7 @@ export type Database = {
           type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           created_at?: string
@@ -474,6 +486,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           buyer_id: string
@@ -526,6 +539,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           balance?: number
@@ -579,6 +593,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           buyer_id: string
           confirmed_at?: string | null
@@ -624,6 +639,7 @@ export type Database = {
           seller_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           buyer_id: string
           comment?: string | null
@@ -662,6 +678,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           admin_note?: string | null
           created_at?: string
@@ -707,6 +724,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           admin_note?: string | null
           category?: string
@@ -742,6 +760,7 @@ export type Database = {
           tournament_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           ff_name?: string | null
           ff_uid?: string | null
@@ -788,6 +807,7 @@ export type Database = {
           updated_at: string
           winner_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -841,6 +861,7 @@ export type Database = {
           target_type: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           admin_note?: string | null
           created_at?: string
@@ -873,6 +894,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -892,6 +914,7 @@ export type Database = {
           id: string
           member_code: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -923,6 +946,7 @@ export type Database = {
           user_id: string
           utr_number: string | null
         }
+        ComputedFields: never
         Insert: {
           admin_note?: string | null
           amount: number
@@ -969,6 +993,7 @@ export type Database = {
           upi_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           account_holder: string
           admin_note?: string | null
@@ -1010,8 +1035,8 @@ export type Database = {
         Args: { _action: string; _note?: string; _purchase_id: string }
         Returns: Json
       }
-      claim_daily_reward: { Args: never; Returns: Json }
-      claim_referral_reward: { Args: never; Returns: Json }
+      claim_daily_reward: { Args: Record<PropertyKey, never>; Returns: Json }
+      claim_referral_reward: { Args: Record<PropertyKey, never>; Returns: Json }
       confirm_purchase: { Args: { _purchase_id: string }; Returns: Json }
       create_auction: {
         Args: {
@@ -1033,7 +1058,10 @@ export type Database = {
         Args: { _days: number; _listing_id: string }
         Returns: Json
       }
-      generate_referral_code: { Args: never; Returns: string }
+      generate_referral_code: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       get_active_vip: {
         Args: { _user_id: string }
         Returns: {
@@ -1043,7 +1071,7 @@ export type Database = {
           tier: string
         }[]
       }
-      get_ai_image_stats: { Args: never; Returns: Json }
+      get_ai_image_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       get_featured_sellers: {
         Args: { _limit?: number }
         Returns: {
@@ -1057,7 +1085,7 @@ export type Database = {
         }[]
       }
       get_gold_vip_user_ids: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           user_id: string
         }[]
@@ -1072,7 +1100,7 @@ export type Database = {
           security_code: string
         }[]
       }
-      get_marketplace_stats: { Args: never; Returns: Json }
+      get_marketplace_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       get_recently_sold_listings: {
         Args: { _limit?: number }
         Returns: {
