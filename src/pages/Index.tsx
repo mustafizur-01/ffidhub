@@ -1,7 +1,8 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Flame, TrendingUp, Shield, Zap, Trophy, Users, IndianRupee, BadgeCheck } from 'lucide-react';
+import { Flame, TrendingUp, Shield, Zap, Trophy, Users, IndianRupee, BadgeCheck, LockKeyhole, LogIn, UserPlus } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Header from '@/components/Header';
+import AuthModal from '@/components/AuthModal';
 import ListingCard from '@/components/ListingCard';
 import SearchFilters from '@/components/SearchFilters';
 import HomeStats from '@/components/HomeStats';
@@ -15,9 +16,11 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { useAuth } from '@/hooks/useAuth';
 
 
 const Index = () => {
+  const { user, loading: authLoading } = useAuth();
   const blockedUsers = useBlockedUsers();
   const [listings, setListings] = useState<IdListing[]>([]);
   const [soldListingIds, setSoldListingIds] = useState<Set<string>>(new Set());
@@ -26,6 +29,8 @@ const Index = () => {
   const [upcomingTournaments, setUpcomingTournaments] = useState<any[]>([]);
   const [verifiedOnly, setVerifiedOnly] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authDefaultTab, setAuthDefaultTab] = useState<'login' | 'signup'>('login');
   const [filters, setFilters] = useState<ListingFilters>({
     search: '',
     minPrice: null,
@@ -37,9 +42,23 @@ const Index = () => {
   });
 
   useEffect(() => {
+    if (authLoading) return;
+    if (!user) {
+      setListings([]);
+      setLoading(false);
+      return;
+    }
     fetchListings();
+  }, [filters, user, authLoading]);
+
+  useEffect(() => {
     fetchUpcomingTournaments();
-  }, [filters]);
+  }, []);
+
+  const openAuthModal = (tab: 'login' | 'signup') => {
+    setAuthDefaultTab(tab);
+    setAuthModalOpen(true);
+  };
 
   const fetchListings = async () => {
     setLoading(true);
@@ -196,7 +215,9 @@ const Index = () => {
             <div className="flex flex-wrap justify-center gap-6 pt-6">
               <div className="flex items-center gap-2">
                 <TrendingUp className="h-5 w-5 text-primary" />
-                <span className="font-semibold">{listings.length}+ IDs Listed</span>
+                <span className="font-semibold">
+                  {authLoading ? 'Loading marketplace' : user ? `${listings.length}+ IDs Listed` : 'Sign in to browse listings'}
+                </span>
               </div>
               <div className="flex items-center gap-2">
                 <Shield className="h-5 w-5 text-gaming-success" />
@@ -256,6 +277,32 @@ const Index = () => {
 
       {/* Listings Section */}
       <section className="container py-10">
+        {!authLoading && !user ? (
+          <div className="border-y border-border bg-muted/30 py-12 md:py-16">
+            <div className="mx-auto max-w-2xl space-y-5 px-4 text-center">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+                <LockKeyhole className="h-6 w-6" />
+              </div>
+              <div className="space-y-2">
+                <h2 className="font-display text-2xl font-bold">Sign in to browse the marketplace</h2>
+                <p className="text-muted-foreground">
+                  Marketplace listings are available to signed-in members. Log in or create an account to view Free Fire MAX IDs and seller details.
+                </p>
+              </div>
+              <div className="flex flex-col justify-center gap-3 sm:flex-row">
+                <Button variant="gaming" size="lg" onClick={() => openAuthModal('login')}>
+                  <LogIn className="mr-2 h-4 w-4" />
+                  Sign In
+                </Button>
+                <Button variant="outline" size="lg" onClick={() => openAuthModal('signup')}>
+                  <UserPlus className="mr-2 h-4 w-4" />
+                  Create Account
+                </Button>
+              </div>
+              <p className="text-sm text-muted-foreground">After signing in, you’ll return to the marketplace.</p>
+            </div>
+          </div>
+        ) : (
         <div className="space-y-8">
           <SearchFilters filters={filters} onFiltersChange={setFilters} />
 
@@ -336,12 +383,19 @@ const Index = () => {
               </div>
             );
           })()}
-        </div>
 
         <div className="pt-8">
           <AdSlot slot="home-bottom" />
         </div>
+        </div>
+        )}
       </section>
+      <AuthModal
+        isOpen={authModalOpen}
+        onClose={() => setAuthModalOpen(false)}
+        defaultTab={authDefaultTab}
+        returnTo="/"
+      />
     </div>
   );
 };

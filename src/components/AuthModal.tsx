@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { z } from 'zod';
 import { Loader2, Mail, Phone, ArrowLeft } from 'lucide-react';
@@ -21,14 +22,16 @@ interface AuthModalProps {
   isOpen: boolean;
   onClose: () => void;
   defaultTab?: 'login' | 'signup';
+  returnTo?: string;
 }
 
 type Mode = 'choose' | 'email' | 'phone' | 'forgot';
 
 const phoneSchema = z.string().regex(/^\+?[1-9]\d{7,14}$/, 'Enter a valid phone number with country code (e.g. +91...)');
 
-const AuthModal = ({ isOpen, onClose }: AuthModalProps) => {
+const AuthModal = ({ isOpen, onClose, defaultTab = 'login', returnTo = '/' }: AuthModalProps) => {
   const { signIn, signUp } = useAuth();
+  const navigate = useNavigate();
   const [mode, setMode] = useState<Mode>('choose');
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -46,6 +49,17 @@ const AuthModal = ({ isOpen, onClose }: AuthModalProps) => {
 
   // Forgot password
   const [forgotEmail, setForgotEmail] = useState('');
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setEmailTab(defaultTab);
+    setMode(defaultTab === 'signup' ? 'email' : 'choose');
+  }, [isOpen, defaultTab]);
+
+  const returnToMarketplace = () => {
+    const safePath = returnTo.startsWith('/') && !returnTo.startsWith('//') ? returnTo : '/';
+    navigate(safePath, { replace: true });
+  };
 
   const reset = () => {
     setMode('choose');
@@ -66,7 +80,7 @@ const AuthModal = ({ isOpen, onClose }: AuthModalProps) => {
   const handleGoogle = async () => {
     setIsGoogleLoading(true);
     const result = await lovable.auth.signInWithOAuth('google', {
-      redirect_uri: window.location.origin,
+      redirect_uri: `${window.location.origin}/`,
     });
     if (result?.error) toast.error('Google sign-in failed. Please try again.');
     setIsGoogleLoading(false);
@@ -91,6 +105,7 @@ const AuthModal = ({ isOpen, onClose }: AuthModalProps) => {
     } else {
       toast.success(emailTab === 'login' ? 'Welcome back! 🔥' : 'Account created! 🎮');
       handleClose();
+      returnToMarketplace();
     }
   };
 
@@ -124,6 +139,7 @@ const AuthModal = ({ isOpen, onClose }: AuthModalProps) => {
     } else {
       toast.success('Logged in! 🔥');
       handleClose();
+      returnToMarketplace();
     }
   };
 
