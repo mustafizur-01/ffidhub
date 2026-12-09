@@ -211,6 +211,19 @@ const Index = () => {
               members and secure transactions.
             </p>
 
+            {!authLoading && !user && (
+              <div className="mx-auto grid w-full max-w-sm grid-cols-2 gap-3">
+                <Button variant="gaming" onClick={() => openAuthModal('login')}>
+                  <LogIn className="mr-2 h-4 w-4" />
+                  Sign In
+                </Button>
+                <Button variant="outline" onClick={() => openAuthModal('signup')}>
+                  <UserPlus className="mr-2 h-4 w-4" />
+                  Create Account
+                </Button>
+              </div>
+            )}
+
             {/* Stats */}
             <div className="flex flex-wrap justify-center gap-6 pt-6">
               <div className="flex items-center gap-2">
