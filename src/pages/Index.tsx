@@ -178,8 +178,8 @@ const Index = () => {
   const fetchUpcomingTournaments = async () => {
     try {
       const { data } = await supabase
-        .from('tournaments')
-        .select('*')
+        .from('tournament_public_catalog')
+        .select('id, title, max_players, entry_fee, prize_pool, start_time, status')
         .eq('status', 'upcoming')
         .order('start_time', { ascending: true })
         .limit(3);

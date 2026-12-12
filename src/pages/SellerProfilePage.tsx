@@ -31,7 +31,7 @@ interface Review {
 interface SellerProfile {
   user_id: string;
   display_name: string | null;
-  email: string;
+  email: string | null;
   avatar_url: string | null;
   is_verified_seller: boolean;
   created_at: string;
@@ -180,7 +180,7 @@ const SellerProfilePage = () => {
     );
   }
 
-  const displayName = profile.display_name || profile.email.split('@')[0];
+  const displayName = profile.display_name || profile.email?.split('@')[0] || 'Free Fire Seller';
   const initial = displayName.charAt(0).toUpperCase();
   const memberSince = new Date(profile.created_at);
 

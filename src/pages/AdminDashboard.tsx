@@ -662,7 +662,11 @@ const AdminDashboard = () => {
           note: `Withdrawal ₹${w.amount} paid to ${w.upi_id}`,
         });
       }
-      await supabase.from('withdrawal_requests').update({ status: 'approved' }).eq('id', w.id);
+      const { error: updateError } = await supabase
+        .from('withdrawal_requests')
+        .update({ status: 'approved', balance_held: false })
+        .eq('id', w.id);
+      if (updateError) throw updateError;
       toast.success(`Withdrawal marked paid for ${w.user_email}`);
       fetchWithdrawalRequests();
       fetchTransactions();
@@ -673,23 +677,17 @@ const AdminDashboard = () => {
 
   const handleRejectWithdrawal = async (w: any) => {
     try {
-      // Refund the held balance
-      const { data: profile } = await supabase.from('profiles').select('id, balance').eq('user_id', w.user_id).maybeSingle();
-      if (profile) {
-        const newBalance = Number(profile.balance) + Number(w.amount);
-        await supabase.from('profiles').update({ balance: newBalance }).eq('id', profile.id);
-        await supabase.from('balance_transactions').insert({
-          profile_id: profile.id,
-          admin_id: user!.id,
-          amount: Number(w.amount),
-          transaction_type: 'withdrawal_refund',
-          previous_balance: Number(profile.balance),
-          new_balance: newBalance,
-          note: `Withdrawal rejected, ₹${w.amount} refunded`,
-        });
-      }
-      await supabase.from('withdrawal_requests').update({ status: 'rejected', admin_note: 'Rejected by admin' }).eq('id', w.id);
-      toast.success('Withdrawal rejected & refunded');
+      const { data, error } = await supabase.rpc('reject_withdrawal_request', {
+        _withdrawal_id: w.id,
+      });
+      if (error) throw error;
+      const result = data as { ok?: boolean; refunded?: boolean; refund_amount?: number; reason?: string };
+      if (!result?.ok) throw new Error('Could not reject this withdrawal request');
+      toast.success(
+        result.refunded
+          ? `Withdrawal rejected and ₹${result.refund_amount} refunded`
+          : 'Withdrawal rejected; no verified wallet hold was found to refund.',
+      );
       fetchWithdrawalRequests();
       fetchUsers();
       fetchTransactions();
@@ -703,13 +701,16 @@ const AdminDashboard = () => {
       setTournamentsLoading(true);
       const { data, error } = await supabase
         .from('tournaments')
-        .select('*')
+        .select('id, title, description, game_name, game_mode, max_players, entry_fee, prize_pool, start_time, status, image_url, created_by, created_at, updated_at, winner_id')
         .order('created_at', { ascending: false });
       if (error) throw error;
 
       const enriched = await Promise.all(
         (data || []).map(async (t: any) => {
           const { data: participantCount } = await supabase.rpc('get_tournament_participant_count', {
+            _tournament_id: t.id,
+          });
+          const { data: credentials } = await supabase.rpc('get_tournament_credentials', {
             _tournament_id: t.id,
           });
 
@@ -729,7 +730,13 @@ const AdminDashboard = () => {
             participantEmails = profiles || [];
           }
 
-          return { ...t, participant_count: participantCount || 0, participants: participantEmails };
+          return {
+            ...t,
+            room_id: credentials?.[0]?.room_id ?? null,
+            room_password: credentials?.[0]?.room_password ?? null,
+            participant_count: participantCount || 0,
+            participants: participantEmails,
+          };
         })
       );
       setTournamentsList(enriched);

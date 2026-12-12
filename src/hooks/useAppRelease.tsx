@@ -120,10 +120,11 @@ export const useAppRelease = () => {
   const getDownloadUrl = useCallback(async (): Promise<string | null> => {
     if (!release) return null;
     if (release.apk_path) {
-      const { data, error } = await supabase.storage
-        .from('app-builds')
-        .createSignedUrl(release.apk_path, 60 * 30, { download: true });
-      if (!error && data?.signedUrl) return data.signedUrl;
+      const { data, error } = await supabase.functions.invoke('download-apk', {
+        body: { release_id: release.id },
+      });
+      if (!error && data?.signedUrl) return data.signedUrl as string;
+      if (error && !release.apk_external_url) throw error;
     }
     return release.apk_external_url ?? null;
   }, [release]);

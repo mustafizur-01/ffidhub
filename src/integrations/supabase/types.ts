@@ -782,6 +782,13 @@ export type Database = {
             foreignKeyName: "tournament_participants_tournament_id_fkey"
             columns: ["tournament_id"]
             isOneToOne: false
+            referencedRelation: "tournament_public_catalog"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_participants_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
             referencedRelation: "tournaments"
             referencedColumns: ["id"]
           },
@@ -986,6 +993,8 @@ export type Database = {
           account_holder: string
           admin_note: string | null
           amount: number
+          balance_debited: number
+          balance_held: boolean
           created_at: string
           id: string
           status: string
@@ -998,6 +1007,8 @@ export type Database = {
           account_holder: string
           admin_note?: string | null
           amount: number
+          balance_debited?: number
+          balance_held?: boolean
           created_at?: string
           id?: string
           status?: string
@@ -1009,6 +1020,8 @@ export type Database = {
           account_holder?: string
           admin_note?: string | null
           amount?: number
+          balance_debited?: number
+          balance_held?: boolean
           created_at?: string
           id?: string
           status?: string
@@ -1020,7 +1033,61 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      tournament_public_catalog: {
+        Row: {
+          created_at: string | null
+          created_by: string | null
+          description: string | null
+          entry_fee: number | null
+          game_mode: string | null
+          game_name: string | null
+          id: string | null
+          image_url: string | null
+          max_players: number | null
+          prize_pool: number | null
+          start_time: string | null
+          status: Database["public"]["Enums"]["tournament_status"] | null
+          title: string | null
+          updated_at: string | null
+          winner_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string | null
+          created_by?: string | null
+          description?: string | null
+          entry_fee?: number | null
+          game_mode?: string | null
+          game_name?: string | null
+          id?: string | null
+          image_url?: string | null
+          max_players?: number | null
+          prize_pool?: number | null
+          start_time?: string | null
+          status?: Database["public"]["Enums"]["tournament_status"] | null
+          title?: string | null
+          updated_at?: string | null
+          winner_id?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          created_by?: string | null
+          description?: string | null
+          entry_fee?: number | null
+          game_mode?: string | null
+          game_name?: string | null
+          id?: string | null
+          image_url?: string | null
+          max_players?: number | null
+          prize_pool?: number | null
+          start_time?: string | null
+          status?: Database["public"]["Enums"]["tournament_status"] | null
+          title?: string | null
+          updated_at?: string | null
+          winner_id?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       admin_approve_seller_verification: {
@@ -1148,12 +1215,21 @@ export type Database = {
       }
       is_listing_sold: { Args: { _listing_id: string }; Returns: boolean }
       is_verified_seller: { Args: { _user_id: string }; Returns: boolean }
+      join_tournament: {
+        Args: { _ff_name: string; _ff_uid: string; _tournament_id: string }
+        Returns: Json
+      }
+      leave_tournament: { Args: { _tournament_id: string }; Returns: Json }
       mark_purchase_delivered: { Args: { _purchase_id: string }; Returns: Json }
       place_bid: {
         Args: { _amount: number; _auction_id: string }
         Returns: Json
       }
       purchase_vip_with_balance: { Args: { _tier: string }; Returns: Json }
+      reject_withdrawal_request: {
+        Args: { _withdrawal_id: string }
+        Returns: Json
+      }
       request_vip:
         | { Args: { _tier: string; _utr: string }; Returns: Json }
         | {

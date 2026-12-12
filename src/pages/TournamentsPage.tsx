@@ -88,8 +88,8 @@ const TournamentsPage = () => {
     setLoading(true);
     try {
       const { data, error } = await supabase
-        .from('tournaments')
-        .select('*')
+        .from('tournament_public_catalog')
+        .select('id, title, description, game_name, game_mode, max_players, entry_fee, prize_pool, start_time, status, image_url, created_by, created_at, updated_at, winner_id')
         .order('start_time', { ascending: true });
 
       if (error) throw error;
@@ -111,6 +111,16 @@ const TournamentsPage = () => {
             has_joined = !!participation;
           }
 
+          let room_id: string | null = null;
+          let room_password: string | null = null;
+          if (user && (has_joined || t.created_by === user.id)) {
+            const { data: credentials } = await supabase.rpc('get_tournament_credentials', {
+              _tournament_id: t.id,
+            });
+            room_id = credentials?.[0]?.room_id ?? null;
+            room_password = credentials?.[0]?.room_password ?? null;
+          }
+
           // Get winner email if exists
           let winner_email: string | undefined;
           if (t.winner_id) {
@@ -122,7 +132,7 @@ const TournamentsPage = () => {
             winner_email = winnerProfile?.email;
           }
 
-          return { ...t, participant_count: participantCount || 0, has_joined, winner_email };
+          return { ...t, room_id, room_password, participant_count: participantCount || 0, has_joined, winner_email };
         })
       );
 
@@ -213,25 +223,23 @@ const TournamentsPage = () => {
     setJoiningId(joinTarget.id);
     
     try {
-      if (joinTarget.entry_fee > 0) {
-        const newBalance = profile.balance - joinTarget.entry_fee;
-        const { error: balanceError } = await supabase
-          .from('profiles')
-          .update({ balance: newBalance })
-          .eq('user_id', user.id);
-        if (balanceError) throw balanceError;
-      }
-
-      const { error } = await supabase
-        .from('tournament_participants')
-        .insert({
-          tournament_id: joinTarget.id,
-          user_id: user.id,
-          ff_name: ffName.trim(),
-          ff_uid: ffUid.trim(),
-        });
-
+      const { data, error } = await supabase.rpc('join_tournament', {
+        _tournament_id: joinTarget.id,
+        _ff_name: ffName.trim(),
+        _ff_uid: ffUid.trim(),
+      });
       if (error) throw error;
+      const result = data as { ok?: boolean; reason?: string };
+      if (!result?.ok) {
+        const messages: Record<string, string> = {
+          not_open: 'This tournament is no longer accepting players.',
+          already_joined: 'You have already joined this tournament.',
+          full: 'This tournament is full.',
+          insufficient_balance: 'Insufficient balance! Please add money first.',
+          invalid_player_details: 'Please enter valid Free Fire name and UID.',
+        };
+        throw new Error(messages[result?.reason || ''] || 'Failed to join tournament');
+      }
 
       toast.success('Successfully joined the tournament!');
       await refreshProfile();
@@ -248,24 +256,21 @@ const TournamentsPage = () => {
     if (!user) return;
     setJoiningId(tournament.id);
     try {
-      const { error } = await supabase
-        .from('tournament_participants')
-        .delete()
-        .eq('tournament_id', tournament.id)
-        .eq('user_id', user.id);
-
+      const { data, error } = await supabase.rpc('leave_tournament', {
+        _tournament_id: tournament.id,
+      });
       if (error) throw error;
-
-      if (tournament.entry_fee > 0 && profile) {
-        const newBalance = profile.balance + tournament.entry_fee;
-        await supabase
-          .from('profiles')
-          .update({ balance: newBalance })
-          .eq('user_id', user.id);
-        await refreshProfile();
+      const result = data as { ok?: boolean; reason?: string; refunded?: boolean };
+      if (!result?.ok) {
+        const messages: Record<string, string> = {
+          not_open: 'You can only leave before the tournament starts.',
+          not_joined: 'You have not joined this tournament.',
+        };
+        throw new Error(messages[result?.reason || ''] || 'Failed to leave tournament');
       }
 
-      toast.success('Left the tournament. Entry fee refunded.');
+      await refreshProfile();
+      toast.success(result.refunded ? 'Left the tournament. Entry fee refunded.' : 'Left the tournament.');
       fetchTournaments();
     } catch (error: any) {
       toast.error(error.message || 'Failed to leave tournament');
