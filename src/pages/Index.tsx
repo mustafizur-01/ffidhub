@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Flame, TrendingUp, Shield, Zap, Trophy, Users, IndianRupee, BadgeCheck, LockKeyhole, LogIn, UserPlus } from 'lucide-react';
+import { Flame, TrendingUp, Shield, Zap, Trophy, Users, IndianRupee, BadgeCheck, LockKeyhole, LogIn, UserPlus, Megaphone } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Header from '@/components/Header';
 import AuthModal from '@/components/AuthModal';
@@ -18,6 +18,13 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 
+const adsenseSetupComplete = Boolean(
+  import.meta.env.VITE_ADSENSE_CLIENT &&
+  import.meta.env.VITE_ADSENSE_SLOT_HOME_TOP &&
+  import.meta.env.VITE_ADSENSE_SLOT_HOME_BOTTOM &&
+  import.meta.env.VITE_ADSENSE_SLOT_TOURNAMENTS_TOP &&
+  import.meta.env.VITE_ADSENSE_SLOT_GAMES_BOTTOM
+);
 
 const Index = () => {
   const { user, loading: authLoading } = useAuth();
@@ -210,6 +217,13 @@ const Index = () => {
               Find rare bundles, evo guns, and elite passes. Trade with verified 
               members and secure transactions.
             </p>
+
+            {!adsenseSetupComplete && (
+              <p className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
+                <Megaphone className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                Ads will appear here once AdSense setup is complete.
+              </p>
+            )}
 
             {!authLoading && !user && (
               <div className="mx-auto grid w-full max-w-sm grid-cols-2 gap-3">

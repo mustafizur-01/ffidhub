@@ -6,4 +6,5 @@
 
 ## Ad-supported daily bonus
 - [x] Set the ₹2 wallet bonus to a 48-hour minimum interval in the server claim rule and countdown. Do not require ad views for withdrawable credit.
+- [x] Show a first-screen notice while AdSense setup is incomplete; hide it once all placements are configured.
 - [ ] Add the publisher ID and four unit IDs to home-top, home-bottom, tournaments-top, and games-bottom; verify real ads are serving before announcing income. Waiting on the user’s IDs.
