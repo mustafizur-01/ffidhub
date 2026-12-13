@@ -36,6 +36,13 @@
       "when": 1797095340287,
       "tag": "0004_secure_wallet_marketplace_tournament_and_file_access",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797182246334,
+      "tag": "0005_scope_tournament_record_reads",
+      "breakpoints": true
     }
   ]
 }
